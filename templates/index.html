@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>R.U.P.Y — Bangalore Real Estate Price Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-xl font-bold tracking-tight text-indigo-400">R.U.P.Y</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">ML Predictor</span>
+            </div>
+            <div class="flex gap-6 text-sm text-slate-400">
+                <a href="#predictor" class="hover:text-white transition">Predictor</a>
+                <a href="#about" class="hover:text-white transition">How It Works</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero & Predictor -->
+    <main id="predictor" class="flex-1 max-w-5xl w-full mx-auto px-6 py-12">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">
+                Bangalore Home Price <span class="text-indigo-400">Prediction</span>
+            </h1>
+            <p class="text-slate-400 text-base sm:text-lg">
+                Real-Estate Unified Prediction Using Python. Get instant property estimates across {{ total_locations }} Bangalore localities.
+            </p>
+        </div>
+
+        <!-- Predictor Card -->
+        <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+            <form id="predictForm" class="space-y-5">
+                <!-- Location -->
+                <div>
+                    <label for="location" class="block text-sm font-medium text-slate-300 mb-2">Location</label>
+                    <select id="location" name="location" required
+                        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="" disabled selected>Select a Bangalore locality...</option>
+                        {% for loc in locations %}
+                        <option value="{{ loc }}">{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Area -->
+                <div>
+                    <label for="total_sqft" class="block text-sm font-medium text-slate-300 mb-2">Total Area (Sq. Ft.)</label>
+                    <input type="number" id="total_sqft" name="total_sqft" placeholder="e.g. 1250" min="300" step="any" required
+                        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+
+                <!-- BHK & Bath -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="bhk" class="block text-sm font-medium text-slate-300 mb-2">BHK (Bedrooms)</label>
+                        <input type="number" id="bhk" name="bhk" placeholder="e.g. 2" min="1" max="15" required
+                            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                        <label for="bath" class="block text-sm font-medium text-slate-300 mb-2">Bathrooms</label>
+                        <input type="number" id="bath" name="bath" placeholder="e.g. 2" min="1" max="15" required
+                            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn"
+                    class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition cursor-pointer">
+                    Estimate Price
+                </button>
+            </form>
+
+            <!-- Result -->
+            <div id="resultBox" class="hidden mt-6 p-5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center">
+                <p class="text-sm text-emerald-300 uppercase tracking-wider font-medium">Estimated Property Value</p>
+                <p id="priceText" class="text-3xl sm:text-4xl font-bold text-white mt-1"></p>
+                <p id="sqftText" class="text-sm text-slate-400 mt-1"></p>
+            </div>
+
+            <!-- Error -->
+            <div id="errorBox" class="hidden mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm text-center"></div>
+        </div>
+
+        <!-- About / Model Info -->
+        <section id="about" class="max-w-4xl mx-auto mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-semibold text-white mb-1">13,000+ Listings</h3>
+                <p class="text-sm text-slate-400">Trained on cleaned Bengaluru housing data with outlier removal by location and BHK.</p>
+            </div>
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-semibold text-white mb-1">{{ total_locations }} Localities</h3>
+                <p class="text-sm text-slate-400">One-hot encoded location features capture neighborhood-level price variations.</p>
+            </div>
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-semibold text-white mb-1">Flask + Scikit-Learn</h3>
+                <p class="text-sm text-slate-400">Lightweight REST API serving real-time regression predictions without page reloads.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-6 text-center text-sm text-slate-500">
+        R.U.P.Y — Real Estate Unified Prediction Using Python
+    </footer>
+
+    <script>
+        const form = document.getElementById("predictForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const resultBox = document.getElementById("resultBox");
+        const errorBox = document.getElementById("errorBox");
+        const priceText = document.getElementById("priceText");
+        const sqftText = document.getElementById("sqftText");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            resultBox.classList.add("hidden");
+            errorBox.classList.add("hidden");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Predicting...";
+
+            const payload = {
+                location: document.getElementById("location").value,
+                total_sqft: document.getElementById("total_sqft").value,
+                bhk: document.getElementById("bhk").value,
+                bath: document.getElementById("bath").value
+            };
+
+            try {
+                const res = await fetch("/api/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.error || "Prediction failed.");
+
+                priceText.textContent = `₹ ${data.estimated_price} Lakhs`;
+                sqftText.textContent = `Approx. ₹ ${data.price_per_sqft.toLocaleString("en-IN")} / sq. ft.`;
+                resultBox.classList.remove("hidden");
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove("hidden");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Estimate Price";
+            }
+        });
+    </script>
+</body>
+</html>
